@@ -5,7 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}AnchorPod{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=1.2">
+  <link rel="icon" type="image/png" href="{% static 'images/anchorpod-icon.png' %}?v=1.0">
+  <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}?v=1.0">
+  <link rel="apple-touch-icon" href="{% static 'images/anchorpod-icon.png' %}?v=1.0">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=1.3">
   <script>
     (function() {
       try { localStorage.removeItem("anchor_theme"); } catch (e) {}
@@ -22,7 +25,7 @@
 <body class="{% block body_class %}{% endblock %}{% if user.is_authenticated and user.settings.dark_mode %} dark-theme{% endif %}">
   <header class="site-header">
     <a class="brand" href="{% url 'home:home' %}">
-      <span class="brand-mark">A</span> AnchorPod
+      <img src="{% static 'images/anchorpod-icon.png' %}?v=1.0" alt="AnchorPod" class="brand-mark-img" width="32" height="32"> AnchorPod
     </a>
     {% if user.is_authenticated %}
       <nav class="header-nav">

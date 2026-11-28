@@ -1,5 +1,7 @@
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Virtual environments
 venv/
@@ -12,16 +14,28 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.pytest_cache/
+.coverage
+htmlcov/
 
-# Database
+# Database & logs
 db.sqlite3
 *.sqlite3
+*.log
 
 # Static / media uploads
 media/*
 media/**/*
 !media/**/.gitkeep
 staticfiles/
+
+# Submission archives & generated evidence
+SANTIZO_FINAL_PROJECT/
+SANTIZO_*.zip
+SANTIZO_*.txt
+TEAMS_SUBMISSION_DESCRIPTION.txt
+BASELINE_COMMIT.txt
+*.patch
 
 # IDE & OS files
 .vscode/

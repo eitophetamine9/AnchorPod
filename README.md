@@ -2,7 +2,7 @@
 
 > **A community-driven, anonymous accountability platform designed to combat academic burnout and student isolation through shared daily self-care rhythms.**
 
-[![Django](https://img.shields.io/badge/Django-6.0-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![Django](https://img.shields.io/badge/Django-6.1.1-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-Vertical%20Slicing-blueviolet?style=for-the-badge)](#architecture--vertical-slicing)
@@ -28,7 +28,8 @@ AnchorPod/
 ├── requirements.txt              # Production & dev dependencies
 ├── anchorpod/                    # Project-level configuration & routing
 │   ├── settings.py               # Configured for vertical apps, dotenv, and Supabase DATABASE_URL
-│   ├── urls.py                   # Feature routing & development media serving
+│   ├── middleware.py             # UserPrefetchMiddleware (single-query user, profile & settings)
+│   ├── urls.py                   # Feature routing, error handlers & development media serving
 │   ├── asgi.py
 │   └── wsgi.py
 ├── apps/                         # Feature Apps (Vertical Slices)
@@ -96,9 +97,9 @@ AnchorPod/
 
 ### 7. Interactive Self-Care Goals & Habit Engine (`apps/goals`)
 * **Foundational Habit Seeding**: Automatically provisions 3 foundational self-care habits for new students (*Drink a glass of water*, *Step outside or breathe fresh air*, *Study or rest for 25 minutes*) mapped across `physical`, `mindfulness`, and `academic` categories.
-* **Asynchronous Checkoffs**: Real-time habit toggle via Fetch API with zero full-page reload, updating `goal_dailycompletion` for today in Supabase PostgreSQL.
-* **Visual Progress Tracking**: Real-time progress chip showing completed ratios (e.g. `2/3 completed`) and strikethrough transition animations.
-* **Custom Habit Management**: Inline form allowing students to create personalized habits with category indicators and deactivation capabilities.
+* **Optimistic UI Checkoffs**: Instant 0ms client-side habit toggle with background Fetch API persistence to Supabase PostgreSQL and automatic error rollback.
+* **Category Filtering & In-Place Inline Editing**: Interactive category filter pills (`All`, `Wellness`, `Physical`, `Mindfulness`, `Academic`), double-click / pencil-icon inline habit editing, and inline creation/removal.
+* **Habit Consistency CSV Export (`/goals/export/`)**: Downloadable CSV summary of daily check-ins, completed habits, and consistency percentages.
 
 ### 8. Supabase PostgreSQL Cloud Integration & Testing
 * Connected to hosted **Supabase PostgreSQL** via AWS Tokyo Session Pooler with SSL encryption.
@@ -121,16 +122,27 @@ AnchorPod/
 * **Study Rhythm & Schedule Alignment**: Direct preference form allowing students to update their target study window (Morning, Afternoon, Evening, Night Owl) and campus timezone (`pod_matching_preference`).
 * **Solidarity Manifesto**: In-screen reminders of the 3 core tenets: showing up for oneself first, zero harassment/toxicity guarantee, and automated dormant pod protection.
 
+### 11. SQL Joins & Subqueries Inspector (`/pod/activity/`)
+* **Relational Roster (SQL JOIN)**: Combines `pod_membership`, `auth_user`, `profile_profile`, and `pod_pod` in a single query via Django ORM `select_related()`.
+* **Daily Check-In Status (Nested Subquery)**: Filters active pod members against `home_dailycheckin` using Django's `Subquery()` (`WHERE user_id IN (SELECT ...)`).
+* **Live SQL Inspector**: Displays cleanly formatted PostgreSQL queries via `sqlparse` alongside Supabase Table Editor & SQL Editor verification queries.
+
+### 12. Automated Pod Reshuffle, Journey History & Reliability
+* **Inactive Pod Reshuffle Worker**: `run_pod_reshuffle` service and Django management command (`python manage.py run_pod_reshuffle --days 3`) that rotates inactive members, balances solitary pods, and records audit trails in `pod_reshuffle_log`.
+* **Pod Journey & Reshuffle History (`/pod/history/`)**: Chronological timeline displaying pod tenure and reallocation history.
+* **Encouragement Vault (`/nudges/vault/`)**: Archive of received positive nudges and sender badges.
+* **Performance & Error Handling**: `UserPrefetchMiddleware` eager-loading, persistent DB connections (`conn_max_age=600`), and custom branded `404.html` / `500.html` pages.
+
 ---
 
-## Features in Active Development (Roadmap)
+## Completed Roadmap Milestones
 
-The complete database schema for these features is already created and migrated in Supabase. The business logic and user interfaces are currently in active development:
+All planned database schema features are now implemented and live in Supabase PostgreSQL:
 
-- [ ] **Smart Pod Matching Preference Algorithm (`apps/pods`)**:
-  * Python matchmaking engine utilizing sets and arrays to group solitary students into balanced pods of 5 based on shared time slots (`pod_matching_preference`).
-- [ ] **Dead Pod Reshuffle Worker (`pod_reshuffle_log`)**:
-  * Background routine to detect abandoned accounts (e.g. 3+ days inactive) and merge active solitary students into healthy pods.
+- [x] **Smart Pod Matching Preference Algorithm (`apps/pods`)**:
+  * Python matchmaking engine (`/pod/match/`) grouping solitary students into balanced pods of 5 based on shared time slots (`pod_matching_preference`).
+- [x] **Dead Pod Reshuffle Worker (`pod_reshuffle_log`)**:
+  * Automated service and management command (`python manage.py run_pod_reshuffle`) to detect inactive accounts (3+ days) and merge active solitary students into healthy pods.
 
 ---
 
